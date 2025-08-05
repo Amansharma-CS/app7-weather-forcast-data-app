@@ -10,11 +10,26 @@ option = st.selectbox("select data to view",
                       ("temperature","sky"))
 st.subheader(f"{option} for the next {days} days in {place} ")
 
-date = get_data(place,days,option)
+if place:
+    # get the temperature plot
+    try:
+        filtered_data = get_data(place,days)
 
+        if option == "temperature":
+            # create a temperature plot
+            temperatures = [dict['main']['temp'] /10 for dict in filtered_data]
+            dates = [dict['dt_txt'] for dict in filtered_data]
+            figure= px.line(x=dates,y=temperatures,labels={"x":"days","y":option})
+            st.plotly_chart(figure)
 
+        if option == "sky":
+            images = {"Clear":"images/clear.png",
+                      "Clouds":"images/cloud.png",
+                      "Rain":"images/rain.png",
+                      "Snow":"images/snow.png"}
 
-
-d,t = get_data(days)
-
-figure= px.line(x=d,y=t,labels={"x":"days","y":option})
+            sky_conditions = [dict['weather'][0]['main'] for dict in filtered_data]
+            image_paths = [images[condition]for condition in sky_conditions]
+            st.image(image_paths,width=115)
+    except KeyError:
+        st.write("No data found for the selected place")
